@@ -12,7 +12,7 @@ const NAV_LINKS = [
   { href: "/dashboard", label: "Portfolio Studio" },
 ];
 
-export default function Navbar() {
+export function Navbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -124,3 +124,5 @@ export default function Navbar() {
     </header>
   );
 }
+
+export default Navbar;
