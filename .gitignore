@@ -1,0 +1,29 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js build output
+/.next/
+/out/
+
+# Production
+/build
+
+# Misc
+.DS_Store
+*.pem
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files
+# Note: .env.local is intentionally NOT ignored so it can be stored in the repository as requested.
+.env
+!.env.local
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts

@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  color: #0f172a;
+  background-color: #f8fafc;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer utilities {
+  .brand-gradient {
+    background: linear-gradient(135deg, #122048 0%, #1e3575 60%, #274494 100%);
+  }
+}

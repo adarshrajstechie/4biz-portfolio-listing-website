@@ -1,0 +1,150 @@
+// =============================================================================
+// BizFolio Platform - Prisma Schema (Provider-Agnostic & Switchable)
+// =============================================================================
+// To switch databases (e.g., to MySQL, SQLite, or another PostgreSQL VPS):
+// 1. Update `provider` below (e.g., "postgresql", "mysql", "sqlite").
+// 2. Remove `directUrl` if your target provider does not use a separate pooler.
+// 3. Update DATABASE_URL in .env and run `npx prisma db push`.
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Plan {
+  id                    String         @id @default(cuid())
+  slug                  String         @unique
+  name                  String
+  tagline               String
+  description           String
+  tierLevel             Int            @default(0) // 0 = Basic Free, 1 = Paid Level 1, 2 = Paid Level 2
+  priceMonthly          Float          @default(0)
+  priceYearly           Float          @default(0)
+  currency              String         @default("INR")
+  maxListings           Int            @default(1)
+  allowContactDisplay   Boolean        @default(false)
+  allowFloatingButtons  Boolean        @default(false)
+  allowPremiumTemplates Boolean        @default(false)
+  allowGallery          Boolean        @default(false)
+  allowTestimonials     Boolean        @default(false)
+  allowedTemplates      String         @default("[\"classic-directory\"]")
+  featuresJson          String         @default("[]")
+  isActive              Boolean        @default(true)
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  users                 User[]
+  subscriptions         Subscription[]
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  username      String         @unique
+  profileName   String
+  phone         String
+  profilePhoto  String?
+  bio           String?
+  city          String?
+  companyRole   String?
+  passwordHash  String
+  role          String         @default("CUSTOMER") // "CUSTOMER" | "SUPER_ADMIN"
+  emailVerified Boolean        @default(false)
+  isActive      Boolean        @default(true)
+  planId        String?
+  plan          Plan?          @relation(fields: [planId], references: [id], onDelete: SetNull)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  businesses    Business[]
+  otpCodes      OtpCode[]
+  subscriptions Subscription[]
+
+  @@index([role])
+  @@index([planId])
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email     String
+  purpose   String   // "REGISTRATION" | "LOGIN"
+  codeHash  String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([email, purpose])
+}
+
+model Business {
+  id                     String   @id @default(cuid())
+  ownerId                String
+  owner                  User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  slug                   String   @unique
+  businessName           String
+  tagline                String?
+  category               String
+  description            String
+  logoUrl                String?
+  coverImageUrl          String?
+  city                   String
+  state                  String?
+  country                String   @default("India")
+  address                String?
+  postalCode             String?
+  businessHours          String?
+  contactEmail           String?
+  contactPhone           String?
+  whatsappNumber         String?
+  websiteUrl             String?
+  templateId             String   @default("classic-directory")
+  accentColor            String   @default("#122048")
+  showContactDetails     Boolean  @default(false)
+  enableFloatingCall     Boolean  @default(false)
+  enableFloatingWhatsapp Boolean  @default(false)
+  servicesJson           String   @default("[]")
+  galleryJson            String   @default("[]")
+  testimonialsJson       String   @default("[]")
+  seoTitle               String?
+  seoDescription         String?
+  seoKeywords            String?
+  status                 String   @default("DRAFT") // "DRAFT" | "PUBLISHED" | "SUSPENDED"
+  isFeatured             Boolean  @default(false)
+  isVerified             Boolean  @default(false)
+  viewCount              Int      @default(0)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([status])
+  @@index([category])
+  @@index([city])
+  @@index([ownerId])
+}
+
+model Subscription {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId       String
+  plan         Plan      @relation(fields: [planId], references: [id])
+  amountPaid   Float     @default(0)
+  currency     String    @default("INR")
+  billingCycle String    @default("MONTHLY") // "MONTHLY" | "YEARLY"
+  status       String    @default("ACTIVE")  // "ACTIVE" | "CANCELLED" | "EXPIRED"
+  paymentRef   String?
+  startedAt    DateTime  @default(now())
+  expiresAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([userId])
+  @@index([planId])
+}
